@@ -12,7 +12,7 @@ import { usePrefs } from '../../lib/prefs';
 import { INTERESTS } from '../../data/topics';
 import { C } from '../../theme/colors';
 
-/** No design exists for Profile; the interests shown are the onboarding picks. */
+
 export default function Profile() {
   const { width } = useWindowDimensions();
   const { interests } = usePrefs();
