@@ -12,7 +12,6 @@ import { FEED_TOPICS } from '../../data/topics';
 import { photos } from '../../lib/media';
 import { C, TINTS } from '../../theme/colors';
 
-/** No design exists for Search; it reuses the feed's people, topics and photos. */
 export default function Search() {
   const { width } = useWindowDimensions();
   const [q, setQ] = useState('');
