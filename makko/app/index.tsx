@@ -23,9 +23,6 @@ export default function Intro() {
   const card = { left: 70 * k, top: top + 125 * k, width: 252 * k, height: 317 * k };
   const subject = mediaFor('intro-woman');
   const subjectH = 372 * k;
-  // Sized by width so she stays within the card's sides. Her full height runs
-  // past the card's bottom edge, which crops her at the waist and hides
-  // whatever she was standing on.
   const subjectW = card.width * 1.12;
   const fitH = subject ? subjectW / subject.aspect : subjectH * 1.2;
 
