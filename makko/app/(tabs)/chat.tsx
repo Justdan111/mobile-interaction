@@ -13,7 +13,7 @@ const THREADS = [
   { who: PEOPLE.courtney, last: 'Flowers market on Sunday?', at: 'Yesterday', unread: 0 },
 ];
 
-/** No design exists for Messages; built from the feed's avatars and type. */
+
 export default function Chat() {
   return (
     <Screen>
