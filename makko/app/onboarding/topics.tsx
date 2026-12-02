@@ -11,7 +11,7 @@ import { usePrefs } from '../../lib/prefs';
 
 const GUTTER = 22;
 const GAP = 12;
-/** Share of a row's width for each span; a row is always wide+narrow or half+half. */
+
 const SPAN: Record<InterestTile['span'], number> = { wide: 0.66, narrow: 0.34, half: 0.5 };
 
 export default function Topics() {
