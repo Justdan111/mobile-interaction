@@ -51,7 +51,7 @@ export function Reveal({ play, active = true, width, height, from = 0.5, childre
     if (!active) return;
     t.value = 0;
     t.value = withDelay(LEAVE_MS, withTiming(1, RISE));
-  }, [play]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [play]); 
   const rise = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - t.value) * from * height }] }));
   return (
     <Animated.View style={rise}>
