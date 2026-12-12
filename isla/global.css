@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Mirrors theme/colors.ts — change both together. */
+@layer base {
+  :root {
+    --color-page: 239 239 239;  /* #EFEFEF */
+    --color-card: 255 255 255;  /* #FFFFFF */
+    --color-line: 224 224 224;  /* #E0E0E0 */
+    --color-ink: 22 22 22;      /* #161616 */
+    --color-body: 94 94 94;     /* #5E5E5E */
+    --color-muted: 106 106 106; /* #6A6A6A */
+    --color-brand: 77 161 230;  /* #4DA1E6 */
+    --color-mist: 226 239 250;  /* #E2EFFA */
+  }
+}
+
+/* expo-google-fonts registers each weight as its own family. */
+@layer components {
+  .font-body     { font-family: Inter_400Regular;  font-weight: 400; }
+  .font-medium   { font-family: Inter_500Medium;   font-weight: 500; }
+  .font-semibold { font-family: Inter_600SemiBold; font-weight: 600; }
+  .font-bold     { font-family: Inter_700Bold;     font-weight: 700; }
+}
