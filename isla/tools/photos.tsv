@@ -1,0 +1,29 @@
+# slug	source image (or `local` for a file placed in assets/img/ by hand)	note — every downloaded source is on images.unsplash.com (free Unsplash License; Unsplash+ is served from plus.unsplash.com and is not used)
+hero-island	local	supplied directly, not downloaded — drop the JPEG into assets/img/
+stay-palmera	https://images.unsplash.com/photo-1615460549969-36fa19521a4f?w=1600&q=85	pool and white tower
+stay-coral-bay	https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=1600&q=85	thatched resort pool
+stay-azure-cliff	https://images.unsplash.com/photo-1586611292717-f828b167408c?w=1600&q=85	infinity pool over the sea
+stay-lagoon-pearl	https://images.unsplash.com/photo-1590523277543-a94d2e4eb00b?w=1600&q=85	overwater villas
+stay-kuta-garden	https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=1600&q=85	deck and loungers
+stay-atrium	https://images.unsplash.com/photo-1535827841776-24afc1e255ac?w=1600&q=85	courtyard pool
+stay-sunset-palms	https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=1600&q=85	palms and pool at dusk
+stay-cedar-lodge	https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600&q=85	timber lodge pool
+resort-maldives	https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=1600&q=85	ring of overwater villas
+resort-jetty	https://images.unsplash.com/photo-1544550581-5f7ceaf7f992?w=1600&q=85	jetty to the villas
+resort-cliffside	https://images.unsplash.com/photo-1540541338287-41700207dee6?w=1600&q=85	terraced pools
+resort-beach-house	https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=1600&q=85	beach house on the sand
+room-teak	https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=1600&q=85	teak bedroom
+room-classic	https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=1600&q=85	classic double
+room-view	https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=1600&q=85	bed facing the mountains
+place-paris	https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1600&q=85	Eiffel Tower at dusk
+place-dubai	https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1600&q=85	Dubai skyline
+place-bali	https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1600&q=85	lake temple
+place-island	https://images.unsplash.com/photo-1505881502353-a1986add3762?w=1600&q=85	island at the end of a jetty
+place-oahu	https://images.unsplash.com/photo-1464817739973-0128fe77aaa1?w=1600&q=85	temple in a valley
+place-beach	https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&q=85	shoreline at sunrise
+flight-wing	https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1600&q=85	wing above the clouds
+flight-lounge	https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=1600&q=85	departure lounge
+flight-board	https://images.unsplash.com/photo-1517400508447-f8dd518b86db?w=1600&q=85	departures board
+avatar-me	https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=1600&q=85	portrait
+avatar-host-1	https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=1600&q=85	portrait
+avatar-host-2	https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=1600&q=85	portrait

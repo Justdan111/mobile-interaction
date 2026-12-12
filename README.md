@@ -11,6 +11,7 @@ lands, the way a card knows it has been picked up.
 
 | Project | What it is |
 | --- | --- |
+| [isla](isla) | Hotel and travel booking. Swipe-to-start over an island hero, a frosted floating tab bar, photo cards whose scrim strength is measured from each photo, and a full booking flow — range calendar, rooms, price breakdown, confirmation — plus saved, trips and hotel chat |
 | [makko](makko) | Social content app. A three-step onboarding (a cut-out hero with chat bubbles, a topic grid, a notification ruler that snaps per unit with a haptic tick), then a feed you swipe between All, Photos, Videos and Posts with the underline following your thumb — masonry, double-tap to like, autoplaying video, and a drag-to-dismiss topic sheet |
 | [packsy](packsy) | Parcel tracker in sun, iris and coral. Fling the front parcel card and the stack reshuffles while the barcode under it re-encodes — a real Code 128 of the tracking number — plus a hand-generated street map you can pinch and pan |
 | [moodlift](moodlift) | Mood-first fitness app. You say how you feel on a six-step wheel and the whole app reshapes around it — colour, mascot, copy and which workouts surface. Six hand-drawn SVG characters, one per mood, and a gym pass whose QR is a real encoding rather than a decorative grid |

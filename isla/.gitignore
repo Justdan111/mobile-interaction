@@ -1,0 +1,4 @@
+node_modules/
+.expo/
+# Full-size source photos; tools/make-art.py ships resized copies in assets/photos/.
+assets/img/
