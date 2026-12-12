@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { BookingCard } from '../../components/cards/BookingCard';
+import { rise, TabScene } from '../../components/motion';
 import { useTabBarSpace } from '../../components/tabs/GlassTabBar';
 import { Empty, GUTTER } from '../../components/ui/kit';
 import { Segments, TabHeader } from '../../components/ui/TabHeader';
@@ -23,6 +25,7 @@ export default function Bookings() {
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <StatusBar style="dark" />
+      <TabScene>
       <TabHeader title="Bookings" subtitle={groups.upcoming.length ? `${groups.upcoming.length} upcoming ${groups.upcoming.length === 1 ? 'trip' : 'trips'}` : 'No trips planned yet'} />
       <Segments
         value={tab}
@@ -43,9 +46,14 @@ export default function Bookings() {
             onAction={tab === 'upcoming' ? () => router.navigate('/home') : undefined}
           />
         ) : (
-          list.map((b) => <BookingCard key={b.id} booking={b} past={tab === 'past'} onPress={() => router.push(`/booking/${b.id}`)} />)
+          list.map((b, i) => (
+            <Animated.View key={`${tab}-${b.id}`} entering={rise(i)} exiting={FadeOut.duration(180)} layout={LinearTransition.springify().damping(18)}>
+              <BookingCard booking={b} past={tab === 'past'} onPress={() => router.push(`/booking/${b.id}`)} />
+            </Animated.View>
+          ))
         )}
       </ScrollView>
+      </TabScene>
     </View>
   );
 }

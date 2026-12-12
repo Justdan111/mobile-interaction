@@ -1,6 +1,7 @@
 import React from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Stagger } from '../../components/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bookingPhoto, bookingTitle, bookingWhen, StatusTag } from '../../components/cards/BookingCard';
 import { Header } from '../../components/ui/Header';
@@ -56,6 +57,7 @@ export default function BookingDetail() {
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <Header title="Booking" />
       <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 110, gap: 12 }}>
+        <Stagger>
         <Photo slug={bookingPhoto(b)} style={{ height: 200, borderRadius: 22 }} />
         <Panel>
           <StatusTag booking={b} past={past} />
@@ -89,6 +91,7 @@ export default function BookingDetail() {
           <Action icon="compass" label={stay ? 'View the stay' : 'View the flight'} onPress={() => router.push(stay ? `/stay/${stay.id}` : `/flight/${b.itemId}`)} />
           {canCancel ? <Action icon="trash" label="Cancel booking" color={C.danger} onPress={cancel} /> : null}
         </Panel>
+        </Stagger>
       </ScrollView>
       {past || b.status === 'cancelled' ? (
         <View style={{ position: 'absolute', left: GUTTER, right: GUTTER, bottom: Math.max(insets.bottom, 12) }}>

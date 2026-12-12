@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
+import { rise } from '../../components/motion';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlightCard } from '../../components/cards/FlightCard';
@@ -62,13 +64,16 @@ export default function Explore() {
       </ScrollView>
       <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: insets.bottom + 24, gap: 12 }} showsVerticalScrollIndicator={false}>
         {category === 'flight'
-          ? flights.map((f) => (
-              <FlightCard key={f.id} flight={f} from={from} saved={store.saved.includes(f.id)} onToggleSave={() => store.toggleSave(f.id)} onPress={() => router.push(`/flight/${f.id}`)} />
+          ? flights.map((f, i) => (
+              <Animated.View key={f.id} entering={rise(i)} layout={LinearTransition.springify().damping(18)}>
+              <FlightCard flight={f} from={from} saved={store.saved.includes(f.id)} onToggleSave={() => store.toggleSave(f.id)} onPress={() => router.push(`/flight/${f.id}`)} />
+              </Animated.View>
             ))
           : rows.length === 0
             ? <Empty icon="sliders" title="No matches" body="Your filters hide everything in this list." action="Clear filters" onAction={() => store.setFilters(NO_FILTERS)} />
-            : rows.map((r) => (
-                <Press key={r.id} onPress={() => router.push(r.href as never)} accessibilityRole="button" accessibilityLabel={`${r.title}, ${r.subtitle}`} style={{ flexDirection: 'row', backgroundColor: C.card, borderRadius: 22, padding: 10 }}>
+            : rows.map((r, i) => (
+                <Animated.View key={r.id} entering={rise(i)} layout={LinearTransition.springify().damping(18)}>
+                <Press onPress={() => router.push(r.href as never)} accessibilityRole="button" accessibilityLabel={`${r.title}, ${r.subtitle}`} style={{ flexDirection: 'row', backgroundColor: C.card, borderRadius: 22, padding: 10 }}>
                   <Photo slug={r.photo} style={{ width: 104, height: 104, borderRadius: 16 }} />
                   <View style={{ flex: 1, marginLeft: 12, paddingVertical: 4, justifyContent: 'space-between' }}>
                     <View>
@@ -93,6 +98,7 @@ export default function Explore() {
                     <HeartButton saved={store.saved.includes(r.id)} onToggle={() => store.toggleSave(r.id)} size={30} />
                   </View>
                 </Press>
+                </Animated.View>
               ))}
       </ScrollView>
     </View>

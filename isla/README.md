@@ -9,6 +9,15 @@ tab bar.
 - **Booking** — date-range calendar, guests, room or cabin, payment choice and a price breakdown, then a confirmation.
 - **Saved / Bookings / Messages** — favourites by type; upcoming, past and cancelled trips with cancellation; hotel chats that answer back.
 
+## Motion
+
+Pushes slide in from the right with a full-width swipe back, listings rise into
+place, and checkout comes up from below. The tab disc springs between tabs and each
+tab's content fades up on focus. Cards deal in with a stagger, hearts pop with a
+ring, the Details hero parallaxes and stretches on pull, chat bubbles spring in
+from their side, and the gallery zooms on double-tap or pinch and closes on a
+swipe down. Looping motion stops when the system's Reduce Motion is on.
+
 ```bash
 npm install
 npm start        # Metro on port 8099

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import * as Haptics from 'expo-haptics';
 import { C } from '../../theme/colors';
@@ -10,6 +10,36 @@ import { Glass, T } from '../ui/kit';
 import { Press } from '../ui/Press';
 
 const H = 62;
+
+/** One chevron of the hint; its brightness wave runs left to right. */
+function Chevron({ index, run }: { index: number; run: boolean }) {
+  const o = useSharedValue(0.35 + index * 0.3);
+  React.useEffect(() => {
+    if (!run) return;
+    o.value = withDelay(
+      index * 160,
+      withRepeat(withSequence(withTiming(1, { duration: 360 }), withTiming(0.3, { duration: 520 }), withTiming(0.3, { duration: 400 })), -1)
+    );
+  }, [o, index, run]);
+  const style = useAnimatedStyle(() => ({ opacity: o.value }));
+  return (
+    <Animated.View style={[{ marginLeft: index ? -11 : 0 }, style]}>
+      <Icon name="chevronRight" color={C.white} size={18} strokeWidth={2} />
+    </Animated.View>
+  );
+}
+
+function Chevrons() {
+  const run = !useReducedMotion();
+  return (
+    <View style={{ paddingRight: 18, flexDirection: 'row' }}>
+      {[0, 1, 2].map((i) => (
+        <Chevron key={i} index={i} run={run} />
+      ))}
+    </View>
+  );
+}
+
 const THUMB = 62;
 /** Share of the track the thumb must cross before release completes the swipe. */
 const COMMIT = 0.72;
@@ -79,16 +109,12 @@ export function SwipeToStart({ label, onComplete }: { label: string; onComplete:
     >
       <Glass style={{ height: H, borderRadius: H / 2 }} tint="rgba(255,255,255,0.08)">
         <Animated.View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: H / 2, backgroundColor: 'rgba(77,161,230,0.28)' }, fill]} />
-        <Press onPress={nudge} pressedStyle={{}} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }} accessible={false}>
+        <Press onPress={nudge} scaleTo={1} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }} accessible={false}>
           <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', flex: 1, paddingLeft: THUMB }, fade]}>
             <T size={17} color={C.white} style={{ flex: 1, textAlign: 'center' }}>
               {label}
             </T>
-            <View style={{ paddingRight: 18, flexDirection: 'row' }}>
-              <Icon name="chevronRight" color="rgba(255,255,255,0.55)" size={18} strokeWidth={2} />
-              <View style={{ marginLeft: -11 }}><Icon name="chevronRight" color="rgba(255,255,255,0.78)" size={18} strokeWidth={2} /></View>
-              <View style={{ marginLeft: -11 }}><Icon name="chevronRight" color={C.white} size={18} strokeWidth={2} /></View>
-            </View>
+            <Chevrons />
           </Animated.View>
         </Press>
       </Glass>

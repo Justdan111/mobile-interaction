@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Stagger } from '../../components/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PhotoCard } from '../../components/cards/PhotoCard';
 import { Header } from '../../components/ui/Header';
@@ -35,6 +36,7 @@ export default function PlaceDetails() {
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <Header title="Place" />
       <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: (flight ? 100 : 24) + insets.bottom, gap: 14 }} showsVerticalScrollIndicator={false}>
+        <Stagger>
         <PhotoCard
           photo={place.photo}
           rating={place.rating}
@@ -72,6 +74,7 @@ export default function PlaceDetails() {
             <T size={15} color={C.body}>We don’t list stays here yet. Save this place and we’ll let you know when we do.</T>
           </Panel>
         )}
+        </Stagger>
       </ScrollView>
       {flight ? (
         <View style={{ position: 'absolute', left: GUTTER, right: GUTTER, bottom: Math.max(insets.bottom, 12) }}>

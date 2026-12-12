@@ -1,8 +1,9 @@
 import React from 'react';
-import { Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { photos, type PhotoSlug } from '../../lib/media';
 import { C, F } from '../../theme/colors';
 import { Icon, type IconName } from './icons';
@@ -23,11 +24,44 @@ export function T({
   return <Text {...rest} style={[{ fontFamily: F[weight], fontSize: size, color, lineHeight: Math.round(size * 1.35) }, style]} />;
 }
 
-export function Photo({ slug, style, children }: { slug: PhotoSlug; style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
+/** How far a parallax photo may drift; the image is oversized by this much top and bottom. */
+const DRIFT = 40;
+
+function ParallaxImage({ source, scrollY }: { source: number; scrollY: SharedValue<number> }) {
+  const style = useAnimatedStyle(() => {
+    const y = scrollY.value;
+    // Pulling down past the top stretches the photo; scrolling up lets it lag behind the card.
+    return y < 0
+      ? { transform: [{ translateY: y / 2 }, { scale: 1 + -y / 300 }] }
+      : { transform: [{ translateY: interpolate(y, [0, 400], [0, DRIFT], Extrapolation.CLAMP) }] };
+  });
+  return (
+    <Animated.View style={[{ position: 'absolute', top: -DRIFT, left: 0, right: 0, bottom: -DRIFT }, style]}>
+      <Image source={source} style={{ flex: 1 }} contentFit="cover" transition={200} />
+    </Animated.View>
+  );
+}
+
+export function Photo({
+  slug,
+  style,
+  children,
+  scrollY,
+}: {
+  slug: PhotoSlug;
+  style?: StyleProp<ViewStyle>;
+  children?: React.ReactNode;
+  /** When given, the image drifts against this scroll offset. */
+  scrollY?: SharedValue<number>;
+}) {
   const p = photos[slug];
   return (
     <View style={[{ overflow: 'hidden', backgroundColor: p.tint }, style]}>
-      <Image source={p.source} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
+      {scrollY ? (
+        <ParallaxImage source={p.source} scrollY={scrollY} />
+      ) : (
+        <Image source={p.source} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" transition={200} />
+      )}
       {children}
     </View>
   );
@@ -135,25 +169,32 @@ export function PrimaryButton({
   label,
   onPress,
   disabled,
+  loading,
   style,
 }: {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** Swaps the label for a spinner and ignores presses. */
+  loading?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   return (
     <Press
       onPress={onPress}
-      disabled={disabled}
+      disabled={disabled || loading}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, busy: loading }}
       style={[{ height: 58, borderRadius: 29, backgroundColor: C.brand, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.45 : 1 }, style]}
     >
-      <T size={18} weight="medium" color={C.onBrand}>
-        {label}
-      </T>
+      {loading ? (
+        <ActivityIndicator color={C.onBrand} />
+      ) : (
+        <T size={18} weight="medium" color={C.onBrand}>
+          {label}
+        </T>
+      )}
     </Press>
   );
 }

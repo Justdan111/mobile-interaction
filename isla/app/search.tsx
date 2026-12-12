@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -55,9 +56,10 @@ export default function Search() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: GUTTER, paddingBottom: insets.bottom + 24 }}>
         {q.trim() ? (
           hits.length ? (
-            <View style={{ backgroundColor: C.card, borderRadius: 22, overflow: 'hidden' }}>
+            <Animated.View entering={FadeIn.duration(180)} layout={LinearTransition.duration(220)} style={{ backgroundColor: C.card, borderRadius: 22, overflow: 'hidden' }}>
               {hits.map((h, i) => (
-                <Press key={`${h.category}-${h.id}`} onPress={() => open(h.category, h.id)} accessibilityRole="button" accessibilityLabel={`${h.title}, ${h.subtitle}`} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderTopWidth: i ? 1 : 0, borderColor: '#F0F0F0' }}>
+                <Animated.View key={`${h.category}-${h.id}`} entering={FadeInDown.delay(Math.min(i, 8) * 35).duration(260)} layout={LinearTransition.duration(220)}>
+                <Press onPress={() => open(h.category, h.id)} accessibilityRole="button" accessibilityLabel={`${h.title}, ${h.subtitle}`} style={{ flexDirection: 'row', alignItems: 'center', padding: 14, borderTopWidth: i ? 1 : 0, borderColor: '#F0F0F0' }}>
                   <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}>
                     <Icon name={ICON[h.category]} color={C.brandText} size={20} />
                   </View>
@@ -67,8 +69,9 @@ export default function Search() {
                   </View>
                   <Icon name="chevronRight" color={C.muted} size={18} />
                 </Press>
+                </Animated.View>
               ))}
-            </View>
+            </Animated.View>
           ) : (
             <View style={{ alignItems: 'center', paddingTop: 60 }}>
               <T size={17} weight="semibold" color={C.ink}>No results for “{q.trim()}”</T>

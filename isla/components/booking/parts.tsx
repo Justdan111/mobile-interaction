@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import Animated, { FadeInDown, FadeInUp, ZoomIn } from 'react-native-reanimated';
 import { View } from 'react-native';
 import { money, type Quote } from '../../lib/pricing';
 import { C } from '../../theme/colors';
@@ -18,6 +19,10 @@ export function Stepper({ label, hint, value, min, max, onChange }: { label: str
       <Icon name={icon} color={C.ink} size={18} />
     </Press>
   );
+  // The number rolls up when it grows and down when it shrinks.
+  const prev = useRef(value);
+  const up = value >= prev.current;
+  prev.current = value;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={{ flex: 1 }}>
@@ -25,9 +30,13 @@ export function Stepper({ label, hint, value, min, max, onChange }: { label: str
         {hint ? <T size={13} color={C.muted}>{hint}</T> : null}
       </View>
       {btn('minus', value - 1, value <= min, `Fewer ${label.toLowerCase()}`)}
-      <T size={17} weight="semibold" color={C.ink} style={{ width: 40, textAlign: 'center' }} accessibilityLiveRegion="polite">
-        {value}
-      </T>
+      <View style={{ width: 40, height: 26, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
+        <Animated.View key={value} entering={(up ? FadeInUp : FadeInDown).duration(220)}>
+          <T size={17} weight="semibold" color={C.ink} accessibilityLiveRegion="polite">
+            {value}
+          </T>
+        </Animated.View>
+      </View>
       {btn('plus', value + 1, value >= max, `More ${label.toLowerCase()}`)}
     </View>
   );
@@ -54,7 +63,7 @@ export function Choice({ title, detail, right, selected, onPress, icon }: { titl
       </View>
       {right ? <T size={14} weight="medium" color={C.ink} style={{ marginRight: 10 }}>{right}</T> : null}
       <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: selected ? C.brand : C.line, alignItems: 'center', justifyContent: 'center' }}>
-        {selected ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.brand }} /> : null}
+        {selected ? <Animated.View entering={ZoomIn.springify().damping(11).stiffness(300)} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: C.brand }} /> : null}
       </View>
     </Press>
   );

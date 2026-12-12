@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { ScrollView, Share, View, useWindowDimensions } from 'react-native';
+import Animated, { FadeInRight, LinearTransition, SlideInDown, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PhotoCard } from '../../../components/cards/PhotoCard';
+import { EASE_OUT, rise } from '../../../components/motion';
 import { Header } from '../../../components/ui/Header';
 import { Icon, type IconName } from '../../../components/ui/icons';
 import { Empty, GUTTER, Panel, PrimaryButton, SoftButton, T } from '../../../components/ui/kit';
@@ -44,6 +46,10 @@ export default function StayDetails() {
   const { width } = useWindowDimensions();
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
 
   if (!stay) {
     return (
@@ -63,8 +69,8 @@ export default function StayDetails() {
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <StatusBar style="dark" />
       <Header title="Details" right={{ icon: 'more', label: 'More options', onPress: () => setMenu(true) }} />
-      <ScrollView contentContainerStyle={{ paddingBottom: footer + 16 }} showsVerticalScrollIndicator={false}>
-        <View style={{ paddingHorizontal: GUTTER }}>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: footer + 16 }} showsVerticalScrollIndicator={false}>
+        <Animated.View entering={rise(0)} style={{ paddingHorizontal: GUTTER }}>
           <PhotoCard
             photo={stay.photo}
             rating={stay.rating}
@@ -75,19 +81,24 @@ export default function StayDetails() {
             onToggleSave={() => store.toggleSave(stay.id)}
             onArrow={() => router.push(`/stay/${stay.id}/photos`)}
             arrowLabel={`View ${stay.gallery.length} photos`}
+            scrollY={scrollY}
           />
-        </View>
+        </Animated.View>
 
+        <Animated.View entering={rise(1)}>
         <T size={20} weight="medium" color={C.ink} style={{ marginTop: 22, marginBottom: 12, paddingHorizontal: GUTTER }}>
           What we offer
         </T>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: GUTTER, gap: 10 }}>
-          {stay.offers.map((o) => (
-            <Offer key={o.label} icon={o.icon} label={o.label} />
+          {stay.offers.map((o, i) => (
+            <Animated.View key={o.label} entering={FadeInRight.delay(260 + i * 60).duration(460).easing(EASE_OUT)}>
+              <Offer icon={o.icon} label={o.label} />
+            </Animated.View>
           ))}
         </ScrollView>
+        </Animated.View>
 
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 22 }}>
+        <Animated.View entering={rise(2)} layout={LinearTransition.duration(260)} style={{ paddingHorizontal: GUTTER, marginTop: 22 }}>
           <T size={20} weight="medium" color={C.ink} style={{ marginBottom: 8 }}>
             Description
           </T>
@@ -99,9 +110,9 @@ export default function StayDetails() {
               {more ? 'Show less' : 'Read more'}
             </T>
           </Press>
-        </View>
+        </Animated.View>
 
-        <View style={{ paddingHorizontal: GUTTER, marginTop: 22, gap: 12 }}>
+        <Animated.View entering={rise(3)} layout={LinearTransition.duration(260)} style={{ paddingHorizontal: GUTTER, marginTop: 22, gap: 12 }}>
           <Panel style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={{ flex: 1 }}>
               <T size={13} color={C.muted}>Price from</T>
@@ -155,16 +166,16 @@ export default function StayDetails() {
               </View>
             ))}
           </Panel>
-        </View>
-      </ScrollView>
+        </Animated.View>
+      </Animated.ScrollView>
 
-      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+      <Animated.View entering={SlideInDown.delay(220).duration(520).easing(EASE_OUT)} pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
         <LinearGradient pointerEvents="none" colors={['rgba(239,239,239,0)', C.page]} style={{ height: 24 }} />
         <View style={{ backgroundColor: C.page, flexDirection: 'row', alignItems: 'center', paddingHorizontal: GUTTER, paddingBottom: Math.max(insets.bottom, 12) }}>
           <SoftButton icon="chat" label={`Message ${stay.name}`} size={58} onPress={openChat} />
           <PrimaryButton label="Book Now" onPress={() => router.push(`/book/${stay.id}`)} style={{ flex: 1, marginLeft: 14 }} />
         </View>
-      </View>
+      </Animated.View>
 
       <ActionSheet
         visible={menu}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Icon } from '../components/ui/icons';
 import { GUTTER, SoftButton, T } from '../components/ui/kit';
@@ -39,7 +40,11 @@ export default function Location() {
                   <T size={16} weight={on ? 'semibold' : 'regular'} color={C.ink}>{c.city}, {c.country}</T>
                   <T size={13} color={C.muted}>{c.airport} airport</T>
                 </View>
-                {on ? <Icon name="check" color={C.brandText} size={20} strokeWidth={2.4} /> : null}
+                {on ? (
+                  <Animated.View entering={ZoomIn.springify().damping(12)}>
+                    <Icon name="check" color={C.brandText} size={20} strokeWidth={2.4} />
+                  </Animated.View>
+                ) : null}
               </Press>
             );
           })}

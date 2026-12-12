@@ -27,13 +27,29 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StoreProvider>
           <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.page } }}>
+          {/* Pushes slide in from the right with a full-width swipe back; listings rise
+              into place like a card opening; checkout comes up from below; overlays fade. */}
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: C.page },
+              animation: 'slide_from_right',
+              fullScreenGestureEnabled: true,
+            }}
+          >
             <Stack.Screen name="index" options={{ contentStyle: { backgroundColor: C.black } }} />
-            <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-            <Stack.Screen name="stay/[id]/photos" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: C.black } }} />
+            <Stack.Screen name="(tabs)" options={{ animation: 'fade', animationDuration: 450 }} />
+            <Stack.Screen name="stay/[id]/index" options={{ animation: 'fade_from_bottom' }} />
+            <Stack.Screen name="place/[id]" options={{ animation: 'fade_from_bottom' }} />
+            <Stack.Screen name="flight/[id]" options={{ animation: 'fade_from_bottom' }} />
+            <Stack.Screen name="book/[id]" options={{ animation: 'slide_from_bottom', fullScreenGestureEnabled: false }} />
+            <Stack.Screen
+              name="stay/[id]/photos"
+              options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+            />
             <Stack.Screen name="filters" options={{ presentation: 'modal' }} />
             <Stack.Screen name="location" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="search" options={{ animation: 'fade' }} />
+            <Stack.Screen name="search" options={{ animation: 'fade', animationDuration: 220 }} />
             <Stack.Screen name="booking/confirmed" options={{ animation: 'fade', gestureEnabled: false }} />
           </Stack>
         </StoreProvider>

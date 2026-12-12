@@ -50,7 +50,7 @@ export function FlightCard({
   onPress: () => void;
 }) {
   return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`Flight from ${from.city} to ${flight.to.city}, ${money(flight.price)}`} pressedStyle={{ transform: [{ scale: 0.985 }] }}>
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`Flight from ${from.city} to ${flight.to.city}, ${money(flight.price)}`} scaleTo={0.975}>
       <View style={{ backgroundColor: C.card, borderRadius: 22, overflow: 'hidden' }}>
         <Photo slug={flight.photo} style={{ height: 118 }}>
           <View style={{ position: 'absolute', top: 12, right: 12 }}>

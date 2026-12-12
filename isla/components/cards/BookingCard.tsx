@@ -35,7 +35,7 @@ export function StatusTag({ booking, past }: { booking: Booking; past: boolean }
 
 export function BookingCard({ booking, past, onPress }: { booking: Booking; past: boolean; onPress: () => void }) {
   return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${bookingTitle(booking)}, ${bookingWhen(booking)}`} pressedStyle={{ transform: [{ scale: 0.985 }] }}>
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${bookingTitle(booking)}, ${bookingWhen(booking)}`} scaleTo={0.975}>
       <View style={{ backgroundColor: C.card, borderRadius: 22, padding: 12, flexDirection: 'row', alignItems: 'center' }}>
         <Photo slug={bookingPhoto(booking)} style={{ width: 84, height: 84, borderRadius: 16 }} />
         <View style={{ flex: 1, marginLeft: 12 }}>
