@@ -1,7 +1,9 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { rise, TabScene } from '../../components/motion';
 import { useTabBarSpace } from '../../components/tabs/GlassTabBar';
 import { Empty, GUTTER, Photo, T } from '../../components/ui/kit';
 import { Press } from '../../components/ui/Press';
@@ -19,18 +21,19 @@ export default function Messages() {
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <StatusBar style="dark" />
+      <TabScene>
       <TabHeader title="Messages" subtitle="Chat with your hotels" />
       <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: bottom, gap: 10 }} showsVerticalScrollIndicator={false}>
         {sorted.length === 0 ? (
           <Empty icon="chat" title="No messages" body="Questions for a hotel? Tap the chat button on any stay." />
         ) : (
-          sorted.map((t) => {
+          sorted.map((t, i) => {
             const stay = stayById(t.stayId);
             if (!stay) return null;
             const last = t.messages.at(-1);
             return (
+              <Animated.View key={t.id} entering={rise(i)} layout={LinearTransition.springify().damping(18)}>
               <Press
-                key={t.id}
                 onPress={() => router.push(`/chat/${t.id}`)}
                 accessibilityRole="button"
                 accessibilityLabel={`${stay.name}${t.unread ? `, ${t.unread} unread` : ''}. ${last?.text ?? 'No messages yet'}`}
@@ -54,10 +57,12 @@ export default function Messages() {
                   </View>
                 </View>
               </Press>
+              </Animated.View>
             );
           })
         )}
       </ScrollView>
+      </TabScene>
     </View>
   );
 }

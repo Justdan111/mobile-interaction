@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import * as Haptics from 'expo-haptics';
 import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { router, useLocalSearchParams } from 'expo-router';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { bookingTitle, bookingWhen } from '../../components/cards/BookingCard';
 import { Icon } from '../../components/ui/icons';
@@ -12,19 +13,39 @@ import { money } from '../../lib/pricing';
 import { useStore } from '../../lib/store';
 import { C } from '../../theme/colors';
 
+/** A ring that swells out of the tick and fades, twice. */
+function Ripple({ delay }: { delay: number }) {
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withDelay(delay, withRepeat(withTiming(1, { duration: 1300, easing: Easing.out(Easing.cubic) }), 2, false));
+  }, [p, delay]);
+  const style = useAnimatedStyle(() => ({ opacity: p.value === 0 ? 0 : 0.45 * (1 - p.value), transform: [{ scale: 1 + p.value * 1.1 }] }));
+  return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: 96, height: 96, borderRadius: 48, backgroundColor: C.brand }, style]} />;
+}
+
 export default function Confirmed() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { bookings } = useStore();
   const insets = useSafeAreaInsets();
   const b = bookings.find((x) => x.id === id);
+  useEffect(() => {
+    const t = setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {}), 250);
+    return () => clearTimeout(t);
+  }, []);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.page, paddingTop: insets.top + 40, paddingBottom: insets.bottom + 16, paddingHorizontal: GUTTER }}>
       <StatusBar style="dark" />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View entering={ZoomIn.springify().damping(12)} style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: C.brand, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="check" color={C.onBrand} size={48} strokeWidth={2.4} />
-        </Animated.View>
+        <View style={{ width: 96, height: 96, alignItems: 'center', justifyContent: 'center' }}>
+          <Ripple delay={300} />
+          <Ripple delay={750} />
+          <Animated.View entering={ZoomIn.springify().damping(12)} style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: C.brand, alignItems: 'center', justifyContent: 'center' }}>
+            <Animated.View entering={ZoomIn.delay(220).springify().damping(9).stiffness(240)}>
+              <Icon name="check" color={C.onBrand} size={48} strokeWidth={2.4} />
+            </Animated.View>
+          </Animated.View>
+        </View>
         <Animated.View entering={FadeInDown.delay(200).duration(500)} style={{ alignItems: 'center', alignSelf: 'stretch' }}>
           <T size={26} weight="semibold" color={C.ink} style={{ marginTop: 24 }} accessibilityRole="header">
             You’re booked!

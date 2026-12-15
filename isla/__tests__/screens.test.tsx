@@ -13,6 +13,8 @@ const params: { current: Record<string, string> } = { current: {} };
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), navigate: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => params.current,
+  usePathname: () => '/home',
+  useFocusEffect: (cb: () => void) => require('react').useEffect(() => cb(), []),
 }));
 jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(() => Promise.resolve()),
@@ -96,19 +98,47 @@ describe('Booking', () => {
   it('confirms a stay with the default dates and lands on the confirmation', async () => {
     params.current = { id: 'palmera' };
     await mount(<Book />);
+    jest.useFakeTimers();
     const before = latest!.bookings.length;
     await fireEvent.press(screen.getByRole('button', { name: /^Confirm · \$/ }));
+    // The button holds a spinner while the payment "goes through".
+    expect(latest!.bookings).toHaveLength(before);
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    jest.useRealTimers();
     expect(latest!.bookings).toHaveLength(before + 1);
     const b = latest!.bookings[0];
     expect(b).toMatchObject({ itemId: 'palmera', type: 'stay', guests: 2, option: 'Standard double', status: 'confirmed' });
     expect(router.replace).toHaveBeenCalledWith(`/booking/confirmed?id=${b.id}`);
   });
 
+  it('books once even if Confirm is pressed twice while processing', async () => {
+    params.current = { id: 'atrium' };
+    await mount(<Book />);
+    jest.useFakeTimers();
+    const before = latest!.bookings.length;
+    const button = screen.getByRole('button', { name: /^Confirm · \$/ });
+    await fireEvent.press(button);
+    await fireEvent.press(button);
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    jest.useRealTimers();
+    expect(latest!.bookings).toHaveLength(before + 1);
+    expect(router.replace).toHaveBeenCalledTimes(1);
+  });
+
   it('books a flight in business class', async () => {
     params.current = { id: 'f-dxb' };
     await mount(<Book />);
     await fireEvent.press(screen.getByRole('radio', { name: /^Business/ }));
+    jest.useFakeTimers();
     await fireEvent.press(screen.getByRole('button', { name: /^Confirm/ }));
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    jest.useRealTimers();
     expect(latest!.bookings[0]).toMatchObject({ itemId: 'f-dxb', type: 'flight', option: 'Business' });
     expect(latest!.bookings[0].end).toBeUndefined();
   });

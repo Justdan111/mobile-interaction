@@ -1,5 +1,7 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
+import Animated, { FadeOut, ZoomIn } from 'react-native-reanimated';
+import { rise } from '../components/motion';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Header } from '../components/ui/Header';
@@ -22,9 +24,9 @@ export default function Notifications() {
         {store.notices.length === 0 ? (
           <Empty icon="bell" title="You’re all caught up" body="Trip reminders and messages will appear here." />
         ) : (
-          store.notices.map((n) => (
+          store.notices.map((n, i) => (
+            <Animated.View key={n.id} entering={rise(i)}>
             <Press
-              key={n.id}
               onPress={() => {
                 store.readNotice(n.id);
                 router.push(n.href as never);
@@ -43,8 +45,11 @@ export default function Notifications() {
                 </View>
                 <T size={14} color={C.body} style={{ marginTop: 2 }}>{n.body}</T>
               </View>
-              {!n.read ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.brand, marginLeft: 8, marginTop: 6 }} /> : null}
+              {!n.read ? (
+                <Animated.View entering={ZoomIn} exiting={FadeOut.duration(200)} style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.brand, marginLeft: 8, marginTop: 6 }} />
+              ) : null}
             </Press>
+            </Animated.View>
           ))
         )}
       </ScrollView>

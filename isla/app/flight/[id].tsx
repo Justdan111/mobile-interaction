@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Stagger } from '../../components/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FlightRoute } from '../../components/cards/FlightCard';
 import { HeartButton } from '../../components/cards/PhotoCard';
@@ -39,6 +40,7 @@ export default function FlightDetails() {
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <Header title="Flight" />
       <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: 100 + insets.bottom, gap: 12 }} showsVerticalScrollIndicator={false}>
+        <Stagger>
         <Photo slug={flight.photo} style={{ height: 220, borderRadius: 22 }}>
           <Scrim slug={flight.photo} />
           <View style={{ position: 'absolute', top: 14, right: 14 }}>
@@ -70,6 +72,7 @@ export default function FlightDetails() {
             </View>
           ))}
         </Panel>
+        </Stagger>
       </ScrollView>
       <View style={{ position: 'absolute', left: GUTTER, right: GUTTER, bottom: Math.max(insets.bottom, 12) }}>
         <PrimaryButton label={`Book from ${money(flight.price)}`} onPress={() => router.push(`/book/${flight.id}`)} />

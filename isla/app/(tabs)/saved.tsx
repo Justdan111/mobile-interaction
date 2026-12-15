@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
+import Animated, { LinearTransition, ZoomOut } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { HeartButton } from '../../components/cards/PhotoCard';
+import { rise, TabScene } from '../../components/motion';
 import { useTabBarSpace } from '../../components/tabs/GlassTabBar';
 import { Empty, GUTTER, Photo, Scrim, T } from '../../components/ui/kit';
 import { Press } from '../../components/ui/Press';
@@ -26,6 +28,7 @@ export default function Saved() {
   return (
     <View style={{ flex: 1, backgroundColor: C.page }}>
       <StatusBar style="dark" />
+      <TabScene>
       <TabHeader title="Saved" subtitle={`${items.length} ${items.length === 1 ? 'favourite' : 'favourites'}`} />
       <Segments
         value={filter}
@@ -49,8 +52,9 @@ export default function Saved() {
             />
           </View>
         ) : (
-          shown.map((item) => (
-            <Press key={item.id} onPress={() => router.push(hrefFor(item) as never)} accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.subtitle}`} pressedStyle={{ transform: [{ scale: 0.97 }] }}>
+          shown.map((item, i) => (
+            <Animated.View key={`${filter}-${item.id}`} entering={rise(i)} exiting={ZoomOut.duration(220)} layout={LinearTransition.springify().damping(18)}>
+            <Press onPress={() => router.push(hrefFor(item) as never)} accessibilityRole="button" accessibilityLabel={`${item.title}, ${item.subtitle}`} scaleTo={0.97}>
               <Photo slug={item.photo} style={{ width: tileW, height: tileW * 1.3, borderRadius: 20 }}>
                 <Scrim slug={item.photo} height="60%" />
                 <View style={{ position: 'absolute', top: 10, right: 10 }}>
@@ -62,9 +66,11 @@ export default function Saved() {
                 </View>
               </Photo>
             </Press>
+            </Animated.View>
           ))
         )}
       </ScrollView>
+      </TabScene>
     </View>
   );
 }

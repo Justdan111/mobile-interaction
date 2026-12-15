@@ -13,6 +13,9 @@ import { money, quoteFlight, quoteStay } from '../../lib/pricing';
 import { useStore } from '../../lib/store';
 import { C } from '../../theme/colors';
 
+/** How long Confirm shows its spinner before the booking lands. */
+const PROCESSING_MS = 900;
+
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Panel style={{ marginHorizontal: GUTTER, marginBottom: 12 }}>
@@ -37,6 +40,7 @@ export default function Book() {
   const [roomId, setRoomId] = useState(stay?.rooms[0].id ?? '');
   const [cabinId, setCabinId] = useState<string>(CABINS[0].id);
   const [pay, setPay] = useState(PAYMENT_METHODS[0].id);
+  const [paying, setPaying] = useState(false);
 
   if (!stay && !flight) {
     return (
@@ -55,7 +59,10 @@ export default function Book() {
   const maxGuests = stay ? (room?.sleeps ?? 2) + 1 : 6;
 
   const confirm = () => {
-    if (!quote || !start) return;
+    if (!quote || !start || paying) return;
+    setPaying(true);
+    // A short beat for the payment to "go through" before the confirmation.
+    setTimeout(() => {
     const booking = store.book({
       itemId: id,
       type: stay ? 'stay' : 'flight',
@@ -66,6 +73,7 @@ export default function Book() {
       total: quote.total,
     });
     router.replace(`/booking/confirmed?id=${booking.id}`);
+    }, PROCESSING_MS);
   };
 
   const dateLabel = stay
@@ -154,7 +162,7 @@ export default function Book() {
       </ScrollView>
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: C.page, paddingHorizontal: GUTTER, paddingTop: 10, paddingBottom: Math.max(insets.bottom, 12), borderTopWidth: 1, borderColor: '#E4E4E4' }}>
-        <PrimaryButton label={quote ? `Confirm · ${money(quote.total)}` : stay ? 'Select your dates' : 'Select a date'} onPress={confirm} disabled={!ready} />
+        <PrimaryButton label={quote ? `Confirm · ${money(quote.total)}` : stay ? 'Select your dates' : 'Select a date'} onPress={confirm} disabled={!ready} loading={paying} />
       </View>
     </View>
   );

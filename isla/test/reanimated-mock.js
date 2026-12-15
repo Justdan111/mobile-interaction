@@ -30,7 +30,10 @@ const Animated = {
   createAnimatedComponent: animated,
 };
 
-const names = ['FadeIn', 'FadeOut', 'FadeInDown', 'FadeOutDown', 'FadeInRight', 'FadeOutLeft', 'ZoomIn', 'LinearTransition'];
+const names = [
+  'FadeIn', 'FadeOut', 'FadeInDown', 'FadeOutDown', 'FadeInUp', 'FadeInRight', 'FadeInLeft', 'FadeOutLeft',
+  'ZoomIn', 'ZoomOut', 'SlideInDown', 'LinearTransition',
+];
 const builders = Object.fromEntries(names.map((n) => [n, builder()]));
 
 module.exports = {
@@ -51,4 +54,8 @@ module.exports = {
   useAnimatedProps: (fn) => fn(),
   useAnimatedScrollHandler: () => () => {},
   interpolate: (_v, _i, o) => o[0],
+  Extrapolation: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
+  useReducedMotion: () => false,
+  useAnimatedReaction: () => {},
+  cancelAnimation: () => {},
 };

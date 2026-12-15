@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import type { PhotoSlug } from '../../lib/media';
 import { C } from '../../theme/colors';
 import { Icon } from '../ui/icons';
@@ -18,20 +19,46 @@ export function RatingPill({ rating }: { rating: number }) {
   );
 }
 
-/** Saved: red heart on a white disc. Not saved: white outline on glass. */
+/**
+ * Saved: red heart on a white disc. Not saved: white outline on glass.
+ * Saving pops the heart and sends a ring out from it; unsaving just settles.
+ */
 export function HeartButton({ saved, onToggle, size = 40 }: { saved: boolean; onToggle: () => void; size?: number }) {
+  const pop = useSharedValue(1);
+  const ring = useSharedValue(0);
+  const popStyle = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
+  const ringStyle = useAnimatedStyle(() => ({
+    opacity: ring.value === 0 ? 0 : 1 - ring.value,
+    transform: [{ scale: 0.8 + ring.value * 0.9 }],
+  }));
+
   const press = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    Haptics.impactAsync(saved ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    if (!saved) {
+      pop.value = withSequence(withSpring(1.32, { damping: 6, stiffness: 420 }), withSpring(1, { damping: 10, stiffness: 220 }));
+      ring.value = 0;
+      ring.value = withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }, () => {
+        ring.value = 0;
+      });
+    } else {
+      pop.value = withSequence(withTiming(0.82, { duration: 90 }), withSpring(1, { damping: 12, stiffness: 260 }));
+    }
     onToggle();
   };
   const icon = <Icon name="heart" color={saved ? C.heart : C.white} fill={saved ? C.heart : 'none'} size={size * 0.52} strokeWidth={saved ? 1.2 : 1.8} />;
   return (
     <Press onPress={press} hitSlop={8} accessibilityRole="button" accessibilityLabel={saved ? 'Remove from saved' : 'Save'} accessibilityState={{ selected: saved }}>
-      {saved ? (
-        <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: 'rgba(255,255,255,0.88)', alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
-      ) : (
-        <Glass style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }}>{icon}</Glass>
-      )}
+      <Animated.View
+        pointerEvents="none"
+        style={[{ position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: C.heart }, ringStyle]}
+      />
+      <Animated.View style={popStyle}>
+        {saved ? (
+          <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: 'rgba(255,255,255,0.88)', alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
+        ) : (
+          <Glass style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center' }}>{icon}</Glass>
+        )}
+      </Animated.View>
     </Press>
   );
 }
@@ -53,6 +80,7 @@ export function PhotoCard({
   height,
   style,
   extra,
+  scrollY,
 }: {
   photo: PhotoSlug;
   rating?: number | null;
@@ -67,9 +95,11 @@ export function PhotoCard({
   style?: StyleProp<ViewStyle>;
   /** Small line under the title, e.g. a price. */
   extra?: string;
+  /** Scroll offset of the containing list; the photo drifts against it. */
+  scrollY?: SharedValue<number>;
 }) {
   const body = (
-    <Photo slug={photo} style={[{ height, borderRadius: 22 }, style]}>
+    <Photo slug={photo} style={[{ height, borderRadius: 22 }, style]} scrollY={scrollY}>
       <Scrim slug={photo} />
       <View style={{ position: 'absolute', top: 14, left: 14, right: 14, flexDirection: 'row', justifyContent: 'space-between' }}>
         {rating != null ? <RatingPill rating={rating} /> : <View />}
@@ -104,7 +134,7 @@ export function PhotoCard({
   );
   if (!onPress) return body;
   return (
-    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${location}`} pressedStyle={{ transform: [{ scale: 0.985 }] }}>
+    <Press onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}, ${location}`} scaleTo={0.975}>
       {body}
     </Press>
   );

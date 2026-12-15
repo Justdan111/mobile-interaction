@@ -33,6 +33,7 @@ export function ActionSheet({ visible, onClose, title, actions }: { visible: boo
               accessibilityRole="button"
               accessibilityLabel={a.label}
               pressedStyle={{ backgroundColor: '#F4F4F4' }}
+              scaleTo={1}
               style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, height: 56, borderTopWidth: i ? 1 : 0, borderColor: '#F0F0F0' }}
             >
               <Icon name={a.icon} color={a.destructive ? C.danger : C.ink} size={21} />

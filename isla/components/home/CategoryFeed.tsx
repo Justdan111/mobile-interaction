@@ -1,11 +1,13 @@
 import React from 'react';
 import { View, useWindowDimensions } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { cityById, CITIES, FLIGHTS, PLACES, type Category } from '../../data/catalog';
 import { activeFilterCount, filterStays } from '../../lib/search';
 import { NO_FILTERS, useStore } from '../../lib/store';
 import { FlightCard } from '../cards/FlightCard';
 import { PhotoCard } from '../cards/PhotoCard';
+import { rise } from '../motion';
 import { Empty, GUTTER } from '../ui/kit';
 
 /** The cards under the category chips. Stays obey the filter sheet. */
@@ -72,5 +74,14 @@ export function CategoryFeed({ category }: { category: Category }) {
       />
     ));
   }
-  return <View style={{ paddingHorizontal: GUTTER, gap: 16 }}>{cards}</View>;
+  // Keyed by category, so switching chips re-deals the cards with a staggered rise.
+  return (
+    <View style={{ paddingHorizontal: GUTTER, gap: 16 }}>
+      {cards.map((card, i) => (
+        <Animated.View key={`${category}-${React.isValidElement(card) ? card.key : i}`} entering={rise(i)}>
+          {card}
+        </Animated.View>
+      ))}
+    </View>
+  );
 }

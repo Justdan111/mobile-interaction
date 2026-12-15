@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import Animated, { FadeIn, FadeInLeft, FadeInRight, ZoomIn } from 'react-native-reanimated';
 import { formatMonth, monthGrid, sameDay, startOfDay, WEEKDAY_INITIALS } from '../../lib/dates';
 import { C } from '../../theme/colors';
 import { Icon } from '../ui/icons';
@@ -19,14 +20,19 @@ export function Calendar(props: Props) {
   const { start, end, today, mode } = props;
   const base = start ?? today;
   const [cursor, setCursor] = useState({ y: base.getFullYear(), m: base.getMonth() });
+  // Which way the last month change went, so the new grid slides in from that side.
+  const [dir, setDir] = useState(0);
   const weeks = monthGrid(cursor.y, cursor.m);
   const atFirstMonth = cursor.y === today.getFullYear() && cursor.m === today.getMonth();
 
-  const shift = (n: number) =>
+  const shift = (n: number) => {
+    setDir(n);
+    Haptics.selectionAsync().catch(() => {});
     setCursor(({ y, m }) => {
       const d = new Date(y, m + n, 1);
       return { y: d.getFullYear(), m: d.getMonth() };
     });
+  };
 
   const pick = (d: Date) => {
     Haptics.selectionAsync().catch(() => {});
@@ -55,6 +61,7 @@ export function Calendar(props: Props) {
           </T>
         ))}
       </View>
+      <Animated.View key={`${cursor.y}-${cursor.m}`} entering={dir > 0 ? FadeInRight.duration(260) : dir < 0 ? FadeInLeft.duration(260) : undefined}>
       {weeks.map((week, wi) => (
         <View key={wi} style={{ flexDirection: 'row' }}>
           {week.map((d, di) => {
@@ -67,7 +74,8 @@ export function Calendar(props: Props) {
             return (
               <View key={di} style={{ flex: 1, height: 42, justifyContent: 'center' }}>
                 {(between || (isStart && end) || isEnd) && mode === 'range' ? (
-                  <View
+                  <Animated.View
+                    entering={FadeIn.duration(200)}
                     style={{
                       position: 'absolute',
                       top: 4,
@@ -84,8 +92,16 @@ export function Calendar(props: Props) {
                   accessibilityRole="button"
                   accessibilityLabel={d.toDateString()}
                   accessibilityState={{ disabled: past, selected: ends }}
-                  style={{ alignSelf: 'center', width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: ends ? C.brand : 'transparent' }}
+                  scaleTo={0.85}
+                  style={{ alignSelf: 'center', width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}
                 >
+                  {ends ? (
+                    <Animated.View
+                      key={`sel-${d.getTime()}`}
+                      entering={ZoomIn.springify().damping(12).stiffness(260)}
+                      style={{ position: 'absolute', width: 36, height: 36, borderRadius: 18, backgroundColor: C.brand }}
+                    />
+                  ) : null}
                   <T size={15} weight={ends ? 'semibold' : 'regular'} color={ends ? C.onBrand : past ? '#BDBDBD' : C.ink}>
                     {d.getDate()}
                   </T>
@@ -95,6 +111,7 @@ export function Calendar(props: Props) {
           })}
         </View>
       ))}
+      </Animated.View>
     </View>
   );
 }
