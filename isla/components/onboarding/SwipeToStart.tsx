@@ -45,7 +45,8 @@ const THUMB = 62;
 const COMMIT = 0.72;
 
 /**
- * Drag the blue disc to the end of the track to continue. A tap on the track
+ * Drag the blue disc to the end of the track to continue: it completes on arrival,
+ * or on release once past COMMIT. A tap on the track
  * nudges the disc to show it moves; screen readers get an "activate" action.
  */
 export function SwipeToStart({ label, onComplete }: { label: string; onComplete: () => void }) {
@@ -75,6 +76,11 @@ export function SwipeToStart({ label, onComplete }: { label: string; onComplete:
       'worklet';
       if (done.value) return;
       x.value = Math.min(max, Math.max(0, start.value + e.translationX));
+      // Reaching the end is the commitment; don't wait for the finger to lift.
+      if (max > 0 && x.value >= max) {
+        done.value = true;
+        scheduleOnRN(finish);
+      }
     },
     onDeactivate: (e) => {
       'worklet';
